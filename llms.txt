@@ -1,0 +1,9 @@
+# /Khan Home Electrician Services/
+
+Canonical Origin: https:///khan-home-electrician-services/khan-home-electrician-services
+
+## LLM Resources
+
+- [Full Content](https:///khan-home-electrician-services/khan-home-electrician-services/llms-full.txt): Complete page content in markdown format.
+- [sitemap.xml](https:///khan-home-electrician-services/khan-home-electrician-services/sitemap.xml): XML sitemap for search engines and crawlers.
+- [robots.txt](https:///khan-home-electrician-services/khan-home-electrician-services/robots.txt): Crawler rules and permissions.
