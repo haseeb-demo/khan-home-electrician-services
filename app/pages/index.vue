@@ -1,517 +1,617 @@
-<script setup lang="ts">
-/**
- * Khan Home Electrician Services - Landing Page
- * Built with Nuxt 4, Nuxt UI, and Tailwind CSS.
- */
+<script setup>
+import { ref } from 'vue'
 
-import { computed, ref } from 'vue'
-
-// --- Business Data ---
-const businessData = {
+const business = {
+  longitude: 73.149548,
+  latitude: 33.560003,
   title: "Khan Home Electrician Services",
   category: "Electrician",
-  phone: "+92 330 5617058",
+  categories: ["Electrician"],
   address: "D, Street 1 Block, Soan Gardens CBR Town, 44000, Pakistan",
-  city: "Islamabad",
-  rating: 5,
-  reviewCount: 27,
+  complete_address: {
+    borough: "Soan Gardens Block B CBR Town",
+    street: "D, Street 1 Block",
+    city: "Islamabad",
+    postal_code: "44000",
+    state: "",
+    country: "PK"
+  },
+  open_hours: {
+    Monday: ["Open 24 hours"],
+    Tuesday: ["Open 24 hours"],
+    Wednesday: ["Open 24 hours"],
+    Thursday: ["Open 24 hours"],
+    Friday: ["Open 24 hours"],
+    Saturday: ["Open 24 hours"],
+    Sunday: ["Open 24 hours"]
+  },
+  phone: "+92 330 5617058",
+  review_count: 27,
+  review_rating: 5,
   thumbnail: "https://lh3.googleusercontent.com/grass-cs/AABkmLdfgagfwJZFZF2pCixCX8byCWN6MxEP7xNd3zIgvYcfi5Bf-zDfaL0G20ZwsObLqXoba7OZTAcYFavboRqAzoY-IpM1T-fFEk5vQSgztqje_RW6RcvZ6GWHn3Afrou7hechKhwcs3dDUJ8=w408-h725-k-no",
   images: [
-    "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SgQBgdcgUX7g70vkpxBQ5rZPOGPbZW2Ry34J9o90_llXG99spOdBhakzljxHuTx-gh1_ctPTMFK33oPlBfVgy_N_X0T-2JEsHsWmVU4SNMAp3yRoaqsZm3KowwKbnqzeW9jcN4CF0MXU4=w800-h600-k-no",
-    "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TLSakpZEuYAnhAfxCgxRfl63-bNVKrj2XNlf_jTtIXQiGvm4lcKidWwVwyTFiGlnCluK2SRBPKaTqqWA5nPpImUt13AcFQigXjQPg-FtK4Lw1_whRvFNJpGknZB_Sxxh0WYo05a5vC2h9V=w800-h600-k-no",
-    "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QnAy3EC3KuYpOfZ97Qi_muX9z9WYSvry1-WG6ETWbxkpAVrnKCPHnpsgFpQ4DTTLtgUAD-yaENsGIV6Yur51lZFlARCQsuPKcfmwVUiJMjxE21cMlKZZNPccuWR-bq2FwwQdU7OLUfxrQQ=w800-h600-k-no"
+    {
+      title: "All",
+      image: "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SgQBgdcgUX7g70vkpxBQ5rZPOGPbZW2Ry34J9o90_llXG99spOdBhakzljxHuTx-gh1_ctPTMFK33oPlBfVgy_N_X0T-2JEsHsWmVU4SNMAp3yRoaqsZm3KowwKbnqzeW9jcN4CF0MXU4=w224-h398-k-no"
+    },
+    {
+      title: "By owner",
+      image: "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TLSakpZEuYAnhAfxCgxRfl63-bNVKrj2XNlf_jTtIXQiGvm4lcKidWwVwyTFiGlnCluK2SRBPKaTqqWA5nPpImUt13AcFQigXjQPg-FtK4Lw1_whRvFNJpGknZB_Sxxh0WYo05a5vC2h9V=w224-h398-k-no"
+    },
+    {
+      title: "Videos",
+      image: "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QnAy3EC3KuYpOfZ97Qi_muX9z9WYSvry1-WG6ETWbxkpAVrnKCPHnpsgFpQ4DTTLtgUAD-yaENsGIV6Yur51lZFlARCQsuPKcfmwVUiJMjxE21cMlKZZNPccuWR-bq2FwwQdU7OLUfxrQQ=w224-h398-k-no"
+    }
   ],
-  hours: {
-    Friday: "Open 24 hours",
-    Monday: "Open 24 hours",
-    Saturday: "Open 24 hours",
-    Sunday: "Open 24 hours",
-    Thursday: "Open 24 hours",
-    Tuesday: "Open 24 hours",
-    Wednesday: "Open 24 hours"
+  owner: {
+    name: "Khan Home Electrician Services (Owner)",
+    link: "https://www.google.com/maps/contrib/117742329965265522461"
   },
-  coords: { lat: 33.560003, lng: 73.149548 },
-  mapsLink: "https://www.google.com/maps/place/Khan+Home+Electrician+Services/data=!4m7!3m6!1s0x38dfed36750989fb:0x2a2e63e4ae9da153!8m2!3d33.560003!4d73.149548",
-  reviews: [
-    { name: "Waheed Khan", rating: 5, text: "Amazing service and superb quality work. Keep up the great work, highly recommended👍", date: "a month ago", avatar: "https://lh3.googleusercontent.com/a/ACg8ocJs-p4mwzKGMhN85GJMrZGsHZnEm7konhkeHBnt0WzvbYx2zA=s120-c-rp-mo-br100" },
-    { name: "Hashir Waheed", rating: 5, text: "Got fan’s dimmer changed. Arrived quickly and worked professionally. Definitely recommended.", date: "2 months ago", avatar: "https://lh3.googleusercontent.com/a/ACg8ocJF7jYg-ENYNx19dGQ5-b_vX8URfW1YLCG3EfHR115WdFUeHg=s120-c-rp-mo-br100" },
-    { name: "Muhammad Khalid", rating: 5, text: "Good and hardworking electrician. Excellent service provider in town", date: "2 months ago", avatar: "https://lh3.googleusercontent.com/a-/ALV-UjVdMGAEbihz3EwUoX6aSRlAXQQNXOYIoPe_40K_s2jmGyDaca0=s120-c-rp-mo-br100" },
-    { name: "Muhammad Sikandar", rating: 5, text: "Arrived quickly and good fault Analysis", date: "4 weeks ago", avatar: "https://lh3.googleusercontent.com/a-/ALV-UjUukcJW4yHcjYcBzT9yBbIaWGkHqT5UAC-F3TgbqjUeynuZecSw=s120-c-rp-mo-br100" }
+  about: [
+    {
+      id: "service_options",
+      name: "Service options",
+      options: [
+        { name: "Onsite services", enabled: true }
+      ]
+    },
+    {
+      id: "accessibility",
+      name: "Accessibility",
+      options: [
+        { name: "Wheelchair accessible entrance", enabled: true },
+        { name: "Wheelchair accessible seating", enabled: true }
+      ]
+    }
   ],
-  attributes: ["Onsite services", "Wheelchair accessible entrance", "24/7 Emergency Service", "Professional Installation"]
+  user_reviews: [
+    {
+      Name: "Waheed Khan",
+      ProfilePicture: "https://lh3.googleusercontent.com/a/ACg8ocJs-p4mwzKGMhN85GJMrZGsHZnEm7konhkeHBnt0WzvbYx2zA=s120-c-rp-mo-br100",
+      Rating: 5,
+      Description: "Amazing service and superb quality work\nKeep up the great work, highly recommended👍",
+      When: "a month ago"
+    },
+    {
+      Name: "Sam Wilson",
+      ProfilePicture: "https://lh3.googleusercontent.com/a/ACg8ocJvyjKzv1aR4jERgqXfkAK5wdKiUxed2FMqzVCPILAxqqoeIw=s120-c-rp-mo-br100",
+      Rating: 5,
+      Description: "Amazing Experience. Satisfied and highly recommended",
+      When: "2 months ago"
+    },
+    {
+      Name: "Hashir Waheed",
+      ProfilePicture: "https://lh3.googleusercontent.com/a/ACg8ocJF7jYg-ENYNx19dGQ5-b_vX8URfW1YLCG3EfHR115WdFUeHg=s120-c-rp-mo-br100",
+      Rating: 5,
+      Description: "Got fan’s dimmer changed. Arrived quickly and worked professionally. Definitely recommended.",
+      When: "2 months ago"
+    },
+    {
+      Name: "Muhammad Khalid",
+      ProfilePicture: "https://lh3.googleusercontent.com/a-/ALV-UjVdMGAEbihz3EwUoX6aSRlAXQQNXOYIoPe_40K_s2jmGyDaca0=s120-c-rp-mo-br100",
+      Rating: 5,
+      Description: "Good and hardworking electrician. Excellent service provider in town",
+      When: "2 months ago"
+    },
+    {
+      Name: "Muhammad Sikandar",
+      ProfilePicture: "https://lh3.googleusercontent.com/a-/ALV-UjUukcJW4yHcjYcBzT9yBbIaWGkHqT5UAC-F3TgbqjUeynuZecSw=s120-c-rp-mo-br100",
+      Rating: 5,
+      Description: "Arrived quickly and good fault Analysis",
+      When: "4 weeks ago"
+    },
+    {
+      Name: "Allahbakhs Allahbakhs",
+      ProfilePicture: "https://lh3.googleusercontent.com/a/ACg8ocKpXN8XeCaIIBayOvQvZB6mvNblnWgck7a438QUARYVjRgMFQ=s120-c-rp-mo-br100",
+      Rating: 5,
+      Description: "Good work 10mint fan installation",
+      When: "2 months ago"
+    }
+  ]
 }
 
-// --- Logic & Helpers ---
-const isMenuOpen = ref(false)
-const toggleMenu = () => { isMenuOpen.value = !isMenuOpen.value }
+const mobileMenuOpen = ref(false)
 
-const services = [
-  { title: "Residential Wiring", desc: "Complete home wiring solutions, from new builds to renovations.", icon: "i-lucide-zap" },
-  { title: "Fan & Fixture Installation", desc: "Expert installation of ceiling fans, dimmers, and light fixtures.", icon: "i-lucide-fan" },
-  { title: "Fault Analysis & Repair", desc: "Quick identification and fixing of electrical shorts and faults.", icon: "i-lucide-search" },
-  { title: "Emergency Repairs", desc: "24/7 support for urgent electrical issues to keep your home safe.", icon: "i-lucide-alert-triangle" },
-  { title: "Circuit Breaker Services", desc: "Upgrading and repairing main boards and circuit breakers.", icon: "i-lucide-shield-check" },
-  { title: "Switch & Socket Repair", desc: "Fixing or replacing faulty switches and sockets efficiently.", icon: "i-lucide-toggle-right" }
+const servicesList = [
+  {
+    title: "Fault Diagnosis & Repairs",
+    description: "Rapid troubleshooting and expert electrical fault analysis for home circuits, switches, and distribution boards.",
+    icon: "i-lucide-zap"
+  },
+  {
+    title: "Fan & Fixture Installation",
+    description: "Fast, precise ceiling fan setup, dimmer replacements, lighting fixtures, and decorative installations.",
+    icon: "i-lucide-fan"
+  },
+  {
+    title: "Onsite Electrical Services",
+    description: "Professional doorstep electrical support across Soan Gardens and Islamabad with prompt arrival times.",
+    icon: "i-lucide-wrench"
+  },
+  {
+    title: "General Maintenance",
+    description: "Routine checkups, wiring adjustments, and preventative care to keep your household safe and powered.",
+    icon: "i-lucide-shield-check"
+  }
 ]
 
-const currentYear = new Date().getFullYear()
+const highlights = [
+  { title: "24/7 Availability", description: "Open 24 hours every day of the week for your emergency needs.", icon: "i-lucide-clock" },
+  { title: "Top Rated Experts", description: "5.0 star average rating from 27+ verified local customer reviews.", icon: "i-lucide-star" },
+  { title: "Rapid Response", description: "Prompt arrival and efficient troubleshooting right at your doorstep.", icon: "i-lucide-timer" },
+  { title: "Onsite Professionalism", description: "Certified doorstep services ensuring safety, quality, and durability.", icon: "i-lucide-home" }
+]
 
 useSeoMeta({
-  title: `${businessData.title} | Professional Electrician in Islamabad`,
-  description: `Top-rated 24/7 electrician services in Soan Gardens, Islamabad. Specializing in home repairs, installations, and fault analysis. Call ${businessData.phone} for quick onsite service.`,
-  ogTitle: businessData.title,
-  ogDescription: `Expert electrician services in Islamabad. 5.0 Rating with 24/7 availability.`,
-  ogImage: businessData.thumbnail,
-  twitterCard: 'summary_large_image'
+  title: `${business.title} — Professional ${business.category} in Islamabad`,
+  description: `Professional electrician services in Soan Gardens, Islamabad. Available 24 hours for repairs, installations, and maintenance. Call +92 330 5617058.`,
+  ogTitle: `${business.title} — Professional ${business.category}`,
+  ogDescription: `Reliable 24/7 electrician services in Islamabad. Rated 5.0 stars by local clients.`,
+  ogImage: business.thumbnail,
+  canonical: 'https://www.google.com/maps/place/Khan+Home+Electrician+Services/data=!4m7!3m6!1s0x38dfed36750989fb:0x2a2e63e4ae9da153!8m2!3d33.560003!4d73.149548'
 })
-
-const scrollTo = (id: string) => {
-  isMenuOpen.value = false
-  const el = document.getElementById(id)
-  if (el) el.scrollIntoView({ behavior: 'smooth' })
-}
 </script>
 
 <template>
-  <div class="min-h-screen bg-white text-slate-900 font-sans selection:bg-amber-100 selection:text-amber-900">
-    <!-- Header -->
-    <header class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
-      <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        <div class="flex items-center gap-2 cursor-pointer" @click="scrollTo('hero')">
-          <div class="bg-amber-500 p-2 rounded-lg text-white">
-            <UIcon name="i-lucide-zap" class="w-6 h-6" />
-          </div>
-          <span class="font-bold text-xl tracking-tight hidden sm:block">{{ businessData.title }}</span>
-          <span class="font-bold text-xl tracking-tight sm:hidden">Khan Electric</span>
-        </div>
+  <UApp>
+    <div class="min-h-screen bg-neutral-50 text-neutral-900 font-sans selection:bg-amber-500 selection:text-white">
+      
+      <!-- Sticky Navigation -->
+      <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-neutral-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+          <a href="#" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
+              <UIcon name="i-lucide-zap" class="w-6 h-6" />
+            </div>
+            <div>
+              <span class="font-bold text-lg tracking-tight text-neutral-900 block leading-none">Khan Home</span>
+              <span class="text-xs font-medium text-amber-600 tracking-wider uppercase">Electrician Services</span>
+            </div>
+          </a>
 
-        <!-- Desktop Nav -->
-        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-          <button @click="scrollTo('about')" class="hover:text-amber-600 transition-colors">About</button>
-          <button @click="scrollTo('services')" class="hover:text-amber-600 transition-colors">Services</button>
-          <button @click="scrollTo('reviews')" class="hover:text-amber-600 transition-colors">Reviews</button>
-          <button @click="scrollTo('contact')" class="hover:text-amber-600 transition-colors">Contact</button>
-          <UButton 
-            :to="`tel:${businessData.phone.replace(/\s+/g, '')}`" 
-            color="amber" 
-            variant="solid" 
-            size="lg" 
-            class="rounded-full font-bold shadow-lg shadow-amber-200"
-          >
-            Call Now
-          </UButton>
-        </div>
+          <!-- Desktop Nav Links -->
+          <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-600">
+            <a href="#about" class="hover:text-amber-600 transition-colors">About</a>
+            <a href="#services" class="hover:text-amber-600 transition-colors">Services</a>
+            <a href="#highlights" class="hover:text-amber-600 transition-colors">Why Us</a>
+            <a href="#reviews" class="hover:text-amber-600 transition-colors">Reviews</a>
+            <a href="#hours" class="hover:text-amber-600 transition-colors">Hours</a>
+            <a href="#contact" class="hover:text-amber-600 transition-colors">Contact</a>
+          </nav>
 
-        <!-- Mobile Toggle -->
-        <UButton
-          color="gray"
-          variant="ghost"
-          icon="i-lucide-menu"
-          class="md:hidden"
-          @click="toggleMenu"
-        />
-      </nav>
-
-      <!-- Mobile Menu -->
-      <Transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0 -translate-y-4"
-        enter-to-class="opacity-100 translate-y-0"
-        leave-active-class="transition duration-150 ease-in"
-        leave-from-class="opacity-100 translate-y-0"
-        leave-to-class="opacity-0 -translate-y-4"
-      >
-        <div v-if="isMenuOpen" class="md:hidden bg-white border-b border-slate-100 absolute top-20 left-0 right-0 px-4 py-6 shadow-xl">
-          <div class="flex flex-col gap-4">
-            <button @click="scrollTo('about')" class="text-left py-2 font-medium">About</button>
-            <button @click="scrollTo('services')" class="text-left py-2 font-medium">Services</button>
-            <button @click="scrollTo('reviews')" class="text-left py-2 font-medium">Reviews</button>
-            <button @click="scrollTo('contact')" class="text-left py-2 font-medium">Contact</button>
-            <UButton 
-              :to="`tel:${businessData.phone.replace(/\s+/g, '')}`" 
-              color="amber" 
-              block 
-              size="xl" 
-              class="rounded-xl mt-2"
+          <!-- Desktop CTA -->
+          <div class="hidden md:flex items-center gap-4">
+            <UButton
+              :to="`tel:${business.phone}`"
+              icon="i-lucide-phone-call"
+              color="amber"
+              variant="solid"
+              size="lg"
+              class="font-semibold shadow-sm hover:shadow-amber-500/20"
             >
-              Call {{ businessData.phone }}
+              {{ business.phone }}
+            </UButton>
+          </div>
+
+          <!-- Mobile Menu Toggle -->
+          <button 
+            @click="mobileMenuOpen = !mobileMenuOpen"
+            class="md:hidden p-2 rounded-lg text-neutral-700 hover:bg-neutral-100 transition-colors"
+            aria-label="Toggle Navigation Menu"
+          >
+            <UIcon :name="mobileMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="w-6 h-6" />
+          </button>
+        </div>
+
+        <!-- Mobile Menu Drawer -->
+        <div v-if="mobileMenuOpen" class="md:hidden bg-white border-b border-neutral-200 px-4 pt-2 pb-6 space-y-3 shadow-lg">
+          <a @click="mobileMenuOpen = false" href="#about" class="block py-2 text-base font-medium text-neutral-700 hover:text-amber-600">About</a>
+          <a @click="mobileMenuOpen = false" href="#services" class="block py-2 text-base font-medium text-neutral-700 hover:text-amber-600">Services</a>
+          <a @click="mobileMenuOpen = false" href="#highlights" class="block py-2 text-base font-medium text-neutral-700 hover:text-amber-600">Why Us</a>
+          <a @click="mobileMenuOpen = false" href="#reviews" class="block py-2 text-base font-medium text-neutral-700 hover:text-amber-600">Reviews</a>
+          <a @click="mobileMenuOpen = false" href="#hours" class="block py-2 text-base font-medium text-neutral-700 hover:text-amber-600">Hours</a>
+          <a @click="mobileMenuOpen = false" href="#contact" class="block py-2 text-base font-medium text-neutral-700 hover:text-amber-600">Contact</a>
+          <div class="pt-2">
+            <UButton
+              :to="`tel:${business.phone}`"
+              icon="i-lucide-phone-call"
+              color="amber"
+              block
+              size="lg"
+            >
+              Call {{ business.phone }}
             </UButton>
           </div>
         </div>
-      </Transition>
-    </header>
+      </header>
 
-    <main>
       <!-- Hero Section -->
-      <section id="hero" class="pt-32 pb-16 md:pt-48 md:pb-32 overflow-hidden">
+      <section class="relative overflow-hidden pt-16 pb-20 lg:pt-24 lg:pb-32 bg-gradient-to-b from-amber-50/50 to-neutral-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid lg:grid-cols-2 gap-12 items-center">
-            <div class="relative z-10">
-              <UBadge color="amber" variant="subtle" size="lg" class="mb-6 rounded-full px-4 py-1">
-                Professional Electrician Services
-              </UBadge>
-              <h1 class="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.1] mb-6">
-                Expert Electrical <span class="text-amber-500">Solutions</span> for Your Home.
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/80 text-amber-800 text-xs font-semibold tracking-wide uppercase">
+                <UIcon name="i-lucide-shield-check" class="w-4 h-4 text-amber-600" />
+                Verified Local Electrician • Open 24 Hours
+              </div>
+
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-neutral-900 leading-[1.1]">
+                Professional <span class="text-amber-600">Electrician Services</span> in Islamabad
               </h1>
-              <p class="text-lg md:text-xl text-slate-600 mb-8 max-w-xl leading-relaxed">
-                Fast, reliable, and 24/7 electrician services in Islamabad. From fault analysis to complete home wiring, we handle it all with precision.
+
+              <p class="text-lg sm:text-xl text-neutral-600 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
+                Expert fault analysis, wiring repairs, fan installations, and prompt onsite electrical solutions across Soan Gardens & CBR Town. Fast, reliable, and professional workmanship.
               </p>
-              
-              <div class="flex flex-col sm:flex-row gap-4">
+
+              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
                 <UButton
-                  size="xl"
+                  :to="`tel:${business.phone}`"
+                  icon="i-lucide-phone-call"
                   color="amber"
-                  class="rounded-full px-8 py-4 font-bold text-lg shadow-xl shadow-amber-200"
-                  :to="`tel:${businessData.phone.replace(/\s+/g, '')}`"
+                  size="xl"
+                  class="w-full sm:w-auto font-semibold shadow-lg shadow-amber-500/20"
                 >
-                  <template #leading>
-                    <UIcon name="i-lucide-phone-call" class="w-5 h-5" />
-                  </template>
-                  Call Now
+                  Call Now: {{ business.phone }}
                 </UButton>
                 <UButton
+                  to="#contact"
+                  variant="outline"
+                  color="neutral"
                   size="xl"
-                  color="white"
-                  variant="solid"
-                  class="rounded-full px-8 py-4 font-bold text-lg border border-slate-200 shadow-sm"
-                  @click="scrollTo('services')"
+                  class="w-full sm:w-auto font-medium"
                 >
-                  View Services
+                  Get Directions & Hours
                 </UButton>
               </div>
 
-              <div class="mt-10 flex items-center gap-6">
+              <!-- Rating Badge -->
+              <div class="pt-6 flex items-center justify-center lg:justify-start gap-4 border-t border-neutral-200/60">
                 <div class="flex items-center gap-1 text-amber-500">
-                  <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="w-5 h-5 fill-current" />
+                  <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="w-5 h-5 fill-amber-500" />
                 </div>
-                <span class="text-sm font-semibold text-slate-700">
-                  5.0 Rating ({{ businessData.reviewCount }} Google Reviews)
-                </span>
+                <div class="text-sm font-medium text-neutral-700">
+                  <span class="font-bold text-neutral-900">5.0</span> Rating across <span class="font-bold text-neutral-900">{{ business.review_count }}</span> Verified Google Reviews
+                </div>
               </div>
             </div>
 
-            <div class="relative">
-              <div class="absolute -top-12 -right-12 w-64 h-64 bg-amber-100 rounded-full blur-3xl opacity-50"></div>
-              <div class="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl border-8 border-white">
-                <img 
-                  :src="businessData.thumbnail" 
-                  alt="Khan Home Electrician Service Thumbnail" 
-                  class="w-full h-full object-cover"
-                />
-              </div>
-              <!-- Floating Card -->
-              <div class="absolute -bottom-6 -left-6 bg-white p-6 rounded-2xl shadow-xl border border-slate-50 max-w-xs hidden sm:block">
-                <div class="flex items-center gap-4">
-                  <div class="bg-green-100 text-green-600 p-3 rounded-full">
-                    <UIcon name="i-lucide-clock" class="w-6 h-6" />
-                  </div>
-                  <div>
-                    <p class="text-sm font-bold text-slate-900">Always Available</p>
-                    <p class="text-xs text-slate-500">24/7 Emergency Repairs</p>
+            <!-- Hero Image Preview -->
+            <div class="lg:col-span-5 relative">
+              <div class="relative mx-auto max-w-md lg:max-w-none">
+                <div class="absolute -inset-2 bg-gradient-to-tr from-amber-500 to-amber-300 rounded-3xl blur-xl opacity-20"></div>
+                <div class="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white bg-white aspect-[4/5]">
+                  <img 
+                    :src="business.thumbnail" 
+                    :alt="business.title"
+                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                  />
+                  <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-neutral-900/80 via-neutral-900/40 to-transparent p-6 text-white">
+                    <p class="text-xs uppercase tracking-wider font-semibold text-amber-400">Onsite Expert</p>
+                    <p class="text-lg font-bold">Soan Gardens, Islamabad</p>
                   </div>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       </section>
 
-      <!-- Stats / Highlights -->
-      <section class="py-12 bg-slate-50">
+      <!-- Trust / Highlights Section -->
+      <section id="highlights" class="py-16 bg-white border-y border-neutral-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div class="text-center">
-              <p class="text-3xl font-extrabold text-slate-900">24/7</p>
-              <p class="text-sm text-slate-500 font-medium">Emergency Support</p>
-            </div>
-            <div class="text-center">
-              <p class="text-3xl font-extrabold text-slate-900">5.0</p>
-              <p class="text-sm text-slate-500 font-medium">Average Rating</p>
-            </div>
-            <div class="text-center">
-              <p class="text-3xl font-extrabold text-slate-900">100%</p>
-              <p class="text-sm text-slate-500 font-medium">Satisfaction Rate</p>
-            </div>
-            <div class="text-center">
-              <p class="text-3xl font-extrabold text-slate-900">Quick</p>
-              <p class="text-sm text-slate-500 font-medium">Onsite Arrival</p>
+          <div class="text-center max-w-3xl mx-auto mb-12">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-3">Why Homeowners Trust Us</h2>
+            <p class="text-3xl font-bold tracking-tight text-neutral-900">Dedicated to Quality & Reliability</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div v-for="(item, idx) in highlights" :key="idx" class="p-6 rounded-2xl bg-neutral-50 border border-neutral-200 hover:border-amber-500/50 hover:shadow-lg transition-all group">
+              <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mb-5 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                <UIcon :name="item.icon" class="w-6 h-6" />
+              </div>
+              <h3 class="text-lg font-bold text-neutral-900 mb-2">{{ item.title }}</h3>
+              <p class="text-sm text-neutral-600 leading-relaxed">{{ item.description }}</p>
             </div>
           </div>
         </div>
       </section>
 
       <!-- About Section -->
-      <section id="about" class="py-24">
+      <section id="about" class="py-20 lg:py-28 bg-neutral-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid md:grid-cols-2 gap-16 items-center">
-            <div class="order-2 md:order-1">
-              <div class="grid grid-cols-2 gap-4">
-                <img :src="businessData.images[0]" class="rounded-2xl shadow-md w-full h-64 object-cover" alt="Service Photo 1" />
-                <img :src="businessData.images[1]" class="rounded-2xl shadow-md w-full h-64 object-cover mt-8" alt="Service Photo 2" />
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+              <div v-for="(img, idx) in business.images" :key="idx" class="rounded-2xl overflow-hidden shadow-md aspect-[3/4] bg-neutral-200">
+                <img :src="img.image" :alt="img.title" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
               </div>
             </div>
-            <div class="order-1 md:order-2">
-              <h2 class="text-sm font-bold text-amber-600 tracking-wider uppercase mb-4">Who We Are</h2>
-              <h3 class="text-4xl font-bold text-slate-900 mb-6">Trusted Home Electrical Experts in Islamabad</h3>
-              <p class="text-slate-600 mb-6 leading-relaxed">
-                Khan Home Electrician Services is a dedicated team of professionals committed to providing high-quality electrical solutions to residents of Soan Gardens and surrounding areas in Islamabad. 
-              </p>
-              <p class="text-slate-600 mb-8 leading-relaxed">
-                We believe in transparency, safety, and efficiency. Whether it's a minor switch repair or major home wiring project, our onsite services ensure that your home's electrical system is safe, reliable, and up to code.
-              </p>
-              <ul class="space-y-4">
-                <li v-for="attr in businessData.attributes" :key="attr" class="flex items-center gap-3 text-slate-700 font-medium">
-                  <UIcon name="i-lucide-check-circle-2" class="text-green-500 w-5 h-5" />
-                  {{ attr }}
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <!-- Services Section -->
-      <section id="services" class="py-24 bg-slate-900 text-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center max-w-3xl mx-auto mb-16">
-            <h2 class="text-amber-500 font-bold tracking-widest uppercase mb-4">Our Services</h2>
-            <h3 class="text-4xl font-bold mb-6">Comprehensive Electrical Solutions</h3>
-            <p class="text-slate-400">We offer a wide range of electrical services tailored to your specific home needs, available 24 hours a day, 7 days a week.</p>
-          </div>
-
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div v-for="service in services" :key="service.title" class="p-8 rounded-2xl bg-slate-800 border border-slate-700 hover:border-amber-500/50 transition-all group">
-              <div class="bg-amber-500/10 text-amber-500 p-4 rounded-xl w-fit mb-6 group-hover:scale-110 transition-transform">
-                <UIcon :name="service.icon" class="w-8 h-8" />
+            <div class="lg:col-span-6 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold uppercase tracking-wide">
+                About Our Business
               </div>
-              <h4 class="text-xl font-bold mb-3">{{ service.title }}</h4>
-              <p class="text-slate-400 leading-relaxed">{{ service.desc }}</p>
-            </div>
-          </div>
-        </div>
-      </section>
+              <h2 class="text-3xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
+                Reliable Electrician Services Right at Your Doorstep
+              </h2>
+              <p class="text-base sm:text-lg text-neutral-600 leading-relaxed">
+                Khan Home Electrician Services provides professional electrical troubleshooting, maintenance, and installations. Operating out of Soan Gardens Block B, Islamabad, we take pride in delivering prompt, accurate fault analysis and durable solutions for all residential electrical needs.
+              </p>
 
-      <!-- Review Section -->
-      <section id="reviews" class="py-24 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
-            <div class="max-w-2xl">
-              <h2 class="text-amber-600 font-bold tracking-widest uppercase mb-4">Testimonials</h2>
-              <h3 class="text-4xl font-bold text-slate-900">What Our Customers Say</h3>
-            </div>
-            <div class="flex flex-col items-center md:items-end">
-              <div class="flex items-center gap-2 mb-2">
-                <span class="text-3xl font-bold text-slate-900">{{ businessData.rating }}.0</span>
-                <div class="flex text-amber-500">
-                  <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="w-6 h-6 fill-current" />
+              <div class="space-y-4 pt-2">
+                <div class="flex items-start gap-3">
+                  <div class="mt-1 w-6 h-6 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <UIcon name="i-lucide-check" class="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-neutral-900">Onsite Services Available</h4>
+                    <p class="text-sm text-neutral-600">Quick dispatch to your home for urgent repairs and routine setups.</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3">
+                  <div class="mt-1 w-6 h-6 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <UIcon name="i-lucide-check" class="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-neutral-900">Wheelchair Accessible Location</h4>
+                    <p class="text-sm text-neutral-600">Our office features wheelchair accessible entrance and seating options.</p>
+                  </div>
                 </div>
               </div>
-              <p class="text-slate-500 font-medium">Based on {{ businessData.reviewCount }} Google Reviews</p>
+
+              <div class="pt-4">
+                <UButton
+                  :to="`tel:${business.phone}`"
+                  icon="i-lucide-phone-call"
+                  color="amber"
+                  size="lg"
+                >
+                  Speak With Electrician
+                </UButton>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Services / Offerings Section -->
+      <section id="services" class="py-20 lg:py-28 bg-white border-y border-neutral-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-3">Our Expertise</h2>
+            <p class="text-3xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">Professional Electrical Offerings</p>
+            <p class="text-base text-neutral-600 mt-4">From minor dimmer replacements to complete circuit fault analysis, we handle your home electrical needs with professional care.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div v-for="(service, idx) in servicesList" :key="idx" class="p-8 rounded-2xl bg-neutral-50 border border-neutral-200 hover:border-amber-500 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-6 group-hover:bg-amber-500 group-hover:text-white transition-colors shadow-sm">
+                  <UIcon :name="service.icon" class="w-7 h-7" />
+                </div>
+                <h3 class="text-xl font-bold text-neutral-900 mb-3">{{ service.title }}</h3>
+                <p class="text-sm text-neutral-600 leading-relaxed">{{ service.description }}</p>
+              </div>
+              <div class="pt-6 mt-6 border-t border-neutral-200 flex items-center justify-between">
+                <span class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Available Onsite</span>
+                <UIcon name="i-lucide-arrow-right" class="w-4 h-4 text-amber-600 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customer Reviews / Testimonials -->
+      <section id="reviews" class="py-20 lg:py-28 bg-neutral-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-3">Customer Testimonials</h2>
+            <p class="text-3xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">Trusted by Homeowners in Islamabad</p>
+            <div class="flex items-center justify-center gap-2 mt-4">
+              <div class="flex text-amber-500">
+                <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="w-5 h-5 fill-amber-500" />
+              </div>
+              <span class="font-bold text-neutral-900 text-lg">5.0 / 5.0</span>
+              <span class="text-neutral-500">({{ business.review_count }} Google Reviews)</span>
             </div>
           </div>
 
-          <div class="grid md:grid-cols-2 gap-8">
-            <UCard v-for="review in businessData.reviews" :key="review.name" class="shadow-sm hover:shadow-md transition-shadow border-slate-100">
-              <div class="flex flex-col gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div v-for="(review, idx) in business.user_reviews" :key="idx" class="p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+              <div class="space-y-4">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-3">
-                    <UAvatar :src="review.avatar" :alt="review.name" size="md" />
+                    <img :src="review.ProfilePicture" :alt="review.Name" class="w-11 h-11 rounded-full object-cover border border-neutral-200" />
                     <div>
-                      <p class="font-bold text-slate-900 leading-tight">{{ review.name }}</p>
-                      <p class="text-xs text-slate-500">{{ review.date }}</p>
+                      <h4 class="font-bold text-neutral-900 text-sm">{{ review.Name }}</h4>
+                      <p class="text-xs text-neutral-500">{{ review.When }}</p>
                     </div>
                   </div>
                   <div class="flex text-amber-500">
-                    <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="w-4 h-4 fill-current" />
+                    <UIcon v-for="i in review.Rating" :key="i" name="i-lucide-star" class="w-4 h-4 fill-amber-500" />
                   </div>
                 </div>
-                <p class="text-slate-600 italic leading-relaxed">"{{ review.text }}"</p>
+                <p class="text-sm text-neutral-700 whitespace-pre-line leading-relaxed italic">"{{ review.Description }}"</p>
               </div>
-            </UCard>
-          </div>
-        </div>
-      </section>
-
-      <!-- Gallery -->
-      <section class="py-24 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-16">
-            <h2 class="text-4xl font-bold text-slate-900 mb-4">Our Work in Action</h2>
-            <p class="text-slate-600">Visual glimpses of our professional electrical installations and repairs.</p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div v-for="(img, idx) in businessData.images" :key="idx" class="relative group aspect-video rounded-2xl overflow-hidden shadow-lg">
-              <img :src="img" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" :alt="`Gallery Image ${idx + 1}`" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-6">
-                <p class="text-white font-bold">{{ businessData.title }}</p>
+              <div class="pt-4 mt-6 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-400 font-medium">
+                <span>Verified Google Review</span>
+                <UIcon name="i-lucide-check-circle-2" class="w-4 h-4 text-emerald-600" />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Contact & Hours -->
-      <section id="contact" class="py-24">
+      <!-- Opening Hours & Location Section -->
+      <section id="hours" class="py-20 lg:py-28 bg-white border-t border-neutral-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid lg:grid-cols-5 gap-12">
-            <!-- Info -->
-            <div class="lg:col-span-2">
-              <h2 class="text-4xl font-bold text-slate-900 mb-8">Get In Touch</h2>
-              <div class="space-y-8">
-                <div class="flex gap-4">
-                  <div class="bg-amber-100 text-amber-600 p-3 rounded-xl h-fit">
-                    <UIcon name="i-lucide-map-pin" class="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 class="font-bold text-slate-900 mb-1">Our Location</h4>
-                    <p class="text-slate-600">{{ businessData.address }}</p>
-                    <UButton 
-                      :to="businessData.mapsLink" 
-                      target="_blank" 
-                      color="amber" 
-                      variant="link" 
-                      class="px-0 font-bold"
-                    >
-                      Get Directions
-                    </UButton>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            
+            <!-- Opening Hours Card -->
+            <div class="lg:col-span-6 bg-neutral-50 p-8 sm:p-10 rounded-3xl border border-neutral-200 flex flex-col justify-between">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold uppercase tracking-wide mb-4">
+                  Schedule
+                </div>
+                <h3 class="text-2xl font-bold text-neutral-900 mb-2">Opening Hours</h3>
+                <p class="text-sm text-neutral-600 mb-8">We are available around the clock for all your electrical emergencies and scheduled installations.</p>
+
+                <div class="space-y-3">
+                  <div v-for="(hours, day) in business.open_hours" :key="day" class="flex items-center justify-between py-3 border-b border-neutral-200 text-sm">
+                    <span class="font-semibold text-neutral-900">{{ day }}</span>
+                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-medium text-xs">{{ hours[0] }}</span>
                   </div>
                 </div>
+              </div>
 
-                <div class="flex gap-4">
-                  <div class="bg-amber-100 text-amber-600 p-3 rounded-xl h-fit">
-                    <UIcon name="i-lucide-phone" class="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 class="font-bold text-slate-900 mb-1">Phone Number</h4>
-                    <p class="text-slate-600 font-medium">{{ businessData.phone }}</p>
-                    <p class="text-sm text-slate-400">Available 24/7 for support</p>
-                  </div>
+              <div class="pt-8 mt-8 border-t border-neutral-200 flex items-center gap-3 text-neutral-600 text-sm">
+                <UIcon name="i-lucide-clock" class="w-5 h-5 text-amber-600 shrink-0" />
+                <span>Timezone: <strong>Asia/Karachi</strong> (24/7 Support)</span>
+              </div>
+            </div>
+
+            <!-- Location & Contact Card -->
+            <div id="contact" class="lg:col-span-6 bg-neutral-900 text-white p-8 sm:p-10 rounded-3xl shadow-xl flex flex-col justify-between">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 text-xs font-semibold uppercase tracking-wide mb-4">
+                  Location & Contact
                 </div>
+                <h3 class="text-2xl font-bold text-white mb-2">Visit Or Call Us</h3>
+                <p class="text-sm text-neutral-400 mb-8">Get in touch immediately for prompt electrician dispatch in Islamabad.</p>
 
-                <div class="flex gap-4">
-                  <div class="bg-amber-100 text-amber-600 p-3 rounded-xl h-fit">
-                    <UIcon name="i-lucide-clock" class="w-6 h-6" />
+                <div class="space-y-6">
+                  <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                      <UIcon name="i-lucide-map-pin" class="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 class="font-bold text-white text-sm">Complete Address</h4>
+                      <p class="text-sm text-neutral-300 mt-0.5">{{ business.address }}</p>
+                    </div>
                   </div>
-                  <div class="w-full">
-                    <h4 class="font-bold text-slate-900 mb-3">Opening Hours</h4>
-                    <div class="grid grid-cols-2 gap-y-2">
-                      <template v-for="(val, key) in businessData.hours" :key="key">
-                        <p class="text-sm font-semibold text-slate-700">{{ key }}</p>
-                        <p class="text-sm text-slate-500 text-right">{{ val }}</p>
-                      </template>
+
+                  <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                      <UIcon name="i-lucide-phone" class="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 class="font-bold text-white text-sm">Phone Number</h4>
+                      <a :href="`tel:${business.phone}`" class="text-sm text-amber-400 hover:underline mt-0.5 block font-semibold">{{ business.phone }}</a>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                      <UIcon name="i-lucide-user-check" class="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 class="font-bold text-white text-sm">Owner / Management</h4>
+                      <a :href="business.owner.link" target="_blank" rel="noopener" class="text-sm text-neutral-300 hover:text-amber-400 transition-colors mt-0.5 block">{{ business.owner.name }}</a>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Map Embed Simulation / CTA -->
-            <div class="lg:col-span-3">
-              <div class="bg-slate-50 rounded-3xl p-8 h-full flex flex-col items-center justify-center text-center border border-slate-100">
-                <div class="bg-white p-10 rounded-full mb-8 shadow-inner">
-                  <UIcon name="i-lucide-zap" class="w-20 h-20 text-amber-500 animate-pulse" />
-                </div>
-                <h3 class="text-3xl font-bold text-slate-900 mb-4">Need an Electrician Now?</h3>
-                <p class="text-slate-600 mb-8 max-w-sm">We are ready to assist you. Call us directly for a quick quote and onsite arrival.</p>
-                <UButton 
-                  :to="`tel:${businessData.phone.replace(/\s+/g, '')}`" 
-                  color="amber" 
-                  size="xl" 
-                  class="rounded-full px-12 py-5 font-bold text-xl shadow-2xl shadow-amber-200"
+              <div class="pt-8 mt-8 border-t border-neutral-800 flex flex-col sm:flex-row items-center gap-4">
+                <UButton
+                  :to="`tel:${business.phone}`"
+                  icon="i-lucide-phone-call"
+                  color="amber"
+                  size="xl"
+                  block
+                  class="font-semibold"
                 >
-                  Call {{ businessData.phone }}
+                  Call Now
                 </UButton>
-                <p class="mt-6 text-sm font-medium text-green-600 flex items-center gap-2">
-                  <span class="w-2 h-2 bg-green-500 rounded-full"></span>
-                  Currently available for onsite services
-                </p>
+                <UButton
+                  :to="business.link"
+                  target="_blank"
+                  rel="noopener"
+                  icon="i-lucide-external-link"
+                  variant="outline"
+                  color="neutral"
+                  size="xl"
+                  block
+                  class="text-white border-neutral-700 hover:bg-neutral-800"
+                >
+                  Google Maps
+                </UButton>
               </div>
             </div>
+
           </div>
         </div>
       </section>
-    </main>
 
-    <!-- Footer -->
-    <footer class="bg-slate-950 text-white pt-24 pb-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid md:grid-cols-4 gap-12 mb-16">
-          <div class="col-span-2">
-            <div class="flex items-center gap-2 mb-6">
-              <div class="bg-amber-500 p-2 rounded-lg text-white">
-                <UIcon name="i-lucide-zap" class="w-6 h-6" />
+      <!-- Footer -->
+      <footer class="bg-neutral-950 text-neutral-400 py-16 border-t border-neutral-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+            
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-md">
+                  <UIcon name="i-lucide-zap" class="w-5 h-5" />
+                </div>
+                <span class="font-bold text-lg text-white tracking-tight">Khan Home Electrician</span>
               </div>
-              <span class="font-bold text-2xl tracking-tight">{{ businessData.title }}</span>
+              <p class="text-sm text-neutral-400 leading-relaxed">
+                Professional 24/7 electrician services in Soan Gardens, Islamabad. Reliable fault analysis, installations, and maintenance.
+              </p>
             </div>
-            <p class="text-slate-400 max-w-md leading-relaxed mb-8">
-              Professional home electrician services in Islamabad. 24/7 emergency support, wiring, fault analysis, and fixture installations. Quality work guaranteed.
-            </p>
-            <div class="flex gap-4">
-              <UButton color="gray" variant="ghost" icon="i-lucide-facebook" class="text-white hover:text-amber-500" />
-              <UButton color="gray" variant="ghost" icon="i-lucide-instagram" class="text-white hover:text-amber-500" />
-              <UButton color="gray" variant="ghost" icon="i-lucide-twitter" class="text-white hover:text-amber-500" />
+
+            <div>
+              <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Quick Links</h4>
+              <ul class="space-y-2 text-sm">
+                <li><a href="#about" class="hover:text-amber-400 transition-colors">About Us</a></li>
+                <li><a href="#services" class="hover:text-amber-400 transition-colors">Our Services</a></li>
+                <li><a href="#highlights" class="hover:text-amber-400 transition-colors">Why Choose Us</a></li>
+                <li><a href="#reviews" class="hover:text-amber-400 transition-colors">Customer Reviews</a></li>
+                <li><a href="#contact" class="hover:text-amber-400 transition-colors">Contact & Location</a></li>
+              </ul>
             </div>
-          </div>
-          
-          <div>
-            <h4 class="font-bold text-lg mb-6">Quick Links</h4>
-            <ul class="space-y-4 text-slate-400">
-              <li><button @click="scrollTo('hero')" class="hover:text-amber-500 transition-colors">Home</button></li>
-              <li><button @click="scrollTo('about')" class="hover:text-amber-500 transition-colors">About Us</button></li>
-              <li><button @click="scrollTo('services')" class="hover:text-amber-500 transition-colors">Our Services</button></li>
-              <li><button @click="scrollTo('reviews')" class="hover:text-amber-500 transition-colors">Reviews</button></li>
-            </ul>
+
+            <div>
+              <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Services</h4>
+              <ul class="space-y-2 text-sm">
+                <li><span class="text-neutral-400">Onsite Services</span></li>
+                <li><span class="text-neutral-400">Fault Troubleshooting</span></li>
+                <li><span class="text-neutral-400">Fan & Fixture Setup</span></li>
+                <li><span class="text-neutral-400">Emergency Electrical Support</span></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Contact Info</h4>
+              <ul class="space-y-3 text-sm">
+                <li class="flex items-start gap-2">
+                  <UIcon name="i-lucide-map-pin" class="w-4 h-4 text-amber-500 shrink-0 mt-1" />
+                  <span>{{ business.address }}</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <UIcon name="i-lucide-phone" class="w-4 h-4 text-amber-500 shrink-0" />
+                  <a :href="`tel:${business.phone}`" class="hover:text-amber-400">{{ business.phone }}</a>
+                </li>
+                <li class="flex items-center gap-2">
+                  <UIcon name="i-lucide-clock" class="w-4 h-4 text-amber-500 shrink-0" />
+                  <span>Open 24 Hours (Daily)</span>
+                </li>
+              </ul>
+            </div>
+
           </div>
 
-          <div>
-            <h4 class="font-bold text-lg mb-6">Contact Info</h4>
-            <ul class="space-y-4 text-slate-400">
-              <li class="flex gap-3">
-                <UIcon name="i-lucide-map-pin" class="w-5 h-5 text-amber-500" />
-                <span>{{ businessData.city }}, Pakistan</span>
-              </li>
-              <li class="flex gap-3">
-                <UIcon name="i-lucide-phone" class="w-5 h-5 text-amber-500" />
-                <span>{{ businessData.phone }}</span>
-              </li>
-              <li class="flex gap-3">
-                <UIcon name="i-lucide-clock" class="w-5 h-5 text-amber-500" />
-                <span>Open 24/7</span>
-              </li>
-            </ul>
+          <div class="pt-8 border-t border-neutral-900 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 gap-4">
+            <p>&copy; {{ new Date().getFullYear() }} {{ business.title }}. All rights reserved.</p>
+            <p>Serving Islamabad & CBR Town with excellence.</p>
           </div>
         </div>
-        
-        <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500">
-          <p>© {{ currentYear }} {{ businessData.title }}. All rights reserved.</p>
-          <div class="flex gap-6">
-            <a href="#" class="hover:text-white">Privacy Policy</a>
-            <a href="#" class="hover:text-white">Terms of Service</a>
-          </div>
-        </div>
-      </div>
-    </footer>
-  </div>
+      </footer>
+
+    </div>
+  </UApp>
 </template>
-
-<style>
-/* Smooth scroll behavior */
-html {
-  scroll-behavior: smooth;
-}
-
-/* Base styles to ensure light mode consistency if system is dark */
-:root {
-  color-scheme: light;
-}
-
-/* Custom transitions for icons */
-.group:hover .group-hover\:scale-110 {
-  transform: scale(1.1);
-}
-
-/* Typography polish */
-h1, h2, h3, h4 {
-  text-wrap: balance;
-}
-</style>
